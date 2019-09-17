@@ -5,7 +5,7 @@ Plugin URI: https://www.migrateguru.com
 Description: Migrating your site(s) to any WordPress Hosting platform has never been so easy.
 Author: Migrate Guru
 Author URI: http://www.migrateguru.com
-Version: 1.88
+Version: 2.1
 Network: True
  */
 
@@ -28,55 +28,83 @@ Network: True
 /* Global response array */
 
 if (!defined('ABSPATH')) exit;
-global $bvcb, $bvresp;
+require_once dirname( __FILE__ ) . '/wp_settings.php';
+require_once dirname( __FILE__ ) . '/wp_site_info.php';
+require_once dirname( __FILE__ ) . '/wp_db.php';
+require_once dirname( __FILE__ ) . '/wp_api.php';
+require_once dirname( __FILE__ ) . '/wp_actions.php';
+require_once dirname( __FILE__ ) . '/info.php';
+require_once dirname( __FILE__ ) . '/account.php';
 
-require_once dirname( __FILE__ ) . '/main.php';
-$bvmain = new MigrateGuru();
 
-register_uninstall_hook(__FILE__, array('MigrateGuru', 'uninstall'));
-register_activation_hook(__FILE__, array($bvmain, 'activate'));
-register_deactivation_hook(__FILE__, array($bvmain, 'deactivate'));
+$bvsettings = new MGWPSettings();
+$bvsiteinfo = new MGWPSiteInfo();
+$bvdb = new MGWPDb();
 
-add_action('wp_footer', array($bvmain, 'footerHandler'), 100);
+
+$bvapi = new MGWPAPI($bvsettings);
+$bvinfo = new MGInfo($bvsettings);
+$wp_action = new MGWPAction($bvsettings, $bvsiteinfo, $bvapi);
+
+register_uninstall_hook(__FILE__, array('MGWPAction', 'uninstall'));
+register_activation_hook(__FILE__, array($wp_action, 'activate'));
+register_deactivation_hook(__FILE__, array($wp_action, 'deactivate'));
+
+add_action('wp_footer', array($wp_action, 'footerHandler'), 100);
 
 if (is_admin()) {
-	require_once dirname( __FILE__ ) . '/admin.php';
-	$bvadmin = new MGAdmin($bvmain);
-	add_action('admin_init', array($bvadmin, 'initHandler'));
-	add_filter('all_plugins', array($bvadmin, 'initBranding'));
-	add_filter('plugin_row_meta', array($bvadmin, 'hidePluginDetails'), 10, 2);
-	if ($bvmain->info->isMultisite()) {
-		add_action('network_admin_menu', array($bvadmin, 'menu'));
+	require_once dirname( __FILE__ ) . '/wp_admin.php';
+	$wpadmin = new MGWPAdmin($bvsettings, $bvsiteinfo);
+	add_action('admin_init', array($wpadmin, 'initHandler'));
+	add_filter('all_plugins', array($wpadmin, 'initBranding'));
+	add_filter('plugin_row_meta', array($wpadmin, 'hidePluginDetails'), 10, 2);
+	if ($bvsiteinfo->isMultisite()) {
+		add_action('network_admin_menu', array($wpadmin, 'menu'));
 	} else {
-		add_action('admin_menu', array($bvadmin, 'menu'));
+		add_action('admin_menu', array($wpadmin, 'menu'));
 	}
-	add_filter('plugin_action_links', array($bvadmin, 'settingsLink'), 10, 2);
+	add_filter('plugin_action_links', array($wpadmin, 'settingsLink'), 10, 2);
 	##ACTIVATEWARNING##
-	add_action('admin_enqueue_scripts', array($bvadmin, 'mgsecAdminMenu'));
+	add_action('admin_enqueue_scripts', array($wpadmin, 'mgsecAdminMenu'));
 }
+
 
 if ((array_key_exists('bvreqmerge', $_POST)) || (array_key_exists('bvreqmerge', $_GET))) {
-	  $_REQUEST = array_merge($_GET, $_POST);
+	$_REQUEST = array_merge($_GET, $_POST);
 }
 
-if ((array_key_exists('bvplugname', $_REQUEST)) &&
-		stristr($_REQUEST['bvplugname'], $bvmain->plugname)) {
-	require_once dirname( __FILE__ ) . '/callback.php';
-	$bvcb = new BVCallback($bvmain);
-	$bvresp = new BVResponse();
-	if ($bvcb->preauth() === 1) {
-		if ($bvcb->authenticate() === 1) {
-			if (array_key_exists('afterload', $_REQUEST)) {
-				add_action('wp_loaded', array($bvcb, 'execute'));
-			} else if (array_key_exists('adajx', $_REQUEST)) {
-				add_action('wp_ajax_bvadm', array($bvcb, 'bvAdmExecuteWithUser'));
-				add_action('wp_ajax_nopriv_bvadm', array($bvcb, 'bvAdmExecuteWithoutUser'));
-			} else {
-				$bvcb->execute();
-			}
+if ((array_key_exists('bvplugname', $_REQUEST)) && ($_REQUEST['bvplugname'] == "migrateguru")) {
+	require_once dirname( __FILE__ ) . '/callback/base.php';
+	require_once dirname( __FILE__ ) . '/callback/request.php';
+	require_once dirname( __FILE__ ) . '/callback/response.php';
+	
+	$request = new BVCallbackRequest($_REQUEST);
+	$account = MGAccount::find($bvsettings, $_REQUEST['pubkey']);
+
+	
+	##RECOVERYMODULE##
+
+	if ($account && (1 === $account->authenticate())) {
+		require_once dirname( __FILE__ ) . '/callback/handler.php';
+		$request->params = $request->processParams();
+		$callback_handler = new BVCallbackHandler($bvdb, $bvsettings, $bvsiteinfo, $request, $account);
+		if ($request->is_afterload) {
+			add_action('wp_loaded', array($callback_handler, 'execute'));
+		} else if ($request->is_admin_ajax) {
+			add_action('wp_ajax_bvadm', array($callback_handler, 'bvAdmExecuteWithUser'));
+			add_action('wp_ajax_nopriv_bvadm', array($callback_handler, 'bvAdmExecuteWithoutUser'));
 		} else {
-			$bvcb->terminate(false, array_key_exists('bvdbg', $_REQUEST));
+			$callback_handler->execute();
 		}
+	} else {
+		$resp = array(
+			"account_info" => $account ? $account->respInfo() : array("error" => "ACCOUNT_NOT_FOUND"),
+			"request_info" => $request->respInfo(),
+			"bvinfo" => $bvinfo->respInfo(),
+		  "statusmsg" => "FAILED_AUTH"
+		);
+		$response = new BVCallbackResponse();
+		$response->terminate($resp, $request->params);
 	}
 } else {
 	##PROTECTMODULE##

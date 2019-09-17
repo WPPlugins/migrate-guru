@@ -42,7 +42,7 @@
 						</div>
 					</a>
 					<div class="form-fields">
-						<form id="mgform" dummy=">" action="<?php echo $this->bvmain->appUrl(); ?>/migration/migrate" onsubmit="document.getElementById('migratesubmit').disabled = true;" method="post" name="signup">
+						<form id="mgform" dummy=">" action="<?php echo $this->bvinfo->appUrl(); ?>/migration/migrate" onsubmit="document.getElementById('migratesubmit').disabled = true;" method="post" name="signup">
 							<?php $this->showErrors(); ?>
 							<input type="text" id="email" name="email" placeholder="Enter your email here" style="float:left;">
 							<input type="submit" name="submit" disabled id='migratesubmit' value="Migrate Site" class="primary-button" style="padding-left:24px"/>
@@ -80,13 +80,13 @@
 						<img class="ind-logo" src="<?php echo plugins_url('./../img/bluehost-logo.png', __FILE__); ?>" />
 						<img class="ind-logo" src="<?php echo plugins_url('./../img/siteground-logo.png', __FILE__); ?>" />
 						<img class="ind-logo" src="<?php echo plugins_url('./../img/HostGator-logo.png', __FILE__); ?>" />
-						<img class="ind-logo" src="<?php echo plugins_url('./../img/flywheeltransparent@2x-e1475766955840-825x392.png', __FILE__); ?>" />
-						<img class="ind-logo" src="<?php echo plugins_url('./../img/CPanel_logo.svg.png', __FILE__); ?>" />
-						<img class="ind-logo" src="<?php echo plugins_url('./../img/DreamHost_transparent-624x172.png', __FILE__); ?>" />
-						<img class="ind-logo" src="<?php echo plugins_url('./../img/logo (5).png', __FILE__); ?>" />
+						<img class="ind-logo" src="<?php echo plugins_url('./../img/flywheel.png', __FILE__); ?>" />
+						<img class="ind-logo" src="<?php echo plugins_url('./../img/CPanel_logo.png', __FILE__); ?>" />
+						<img class="ind-logo" src="<?php echo plugins_url('./../img/DreamHost.png', __FILE__); ?>" />
+						<img class="ind-logo" src="<?php echo plugins_url('./../img/a2_hosting.png', __FILE__); ?>" />
 						<img class="ind-logo" src="<?php echo plugins_url('./../img/inMotion_Logo.png', __FILE__); ?>" />
 						<img class="ind-logo" src="<?php echo plugins_url('./../img/wp_engine_logo_bb.png', __FILE__); ?>" />
-						<img class="ind-logo" src="<?php echo plugins_url('./../img/logo (6).png', __FILE__); ?>" />
+						<img class="ind-logo" src="<?php echo plugins_url('./../img/ftp.png', __FILE__); ?>" />
 					</div>
 				</div>
 				<div class="info-row-second">

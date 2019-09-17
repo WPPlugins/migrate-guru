@@ -1,18 +1,25 @@
 <?php
 
 if (!defined('ABSPATH')) exit;
-if (!class_exists('MGAdmin')) :
-class MGAdmin {
-	public $bvmain;
-	function __construct($bvmain) {
-		$this->bvmain = $bvmain;
+if (!class_exists('MGWPAdmin')) :
+class MGWPAdmin {
+	public $settings;
+	public $siteinfo;
+	public $account;
+	public $bvinfo;
+
+	function __construct($settings, $siteinfo) {
+		$this->settings = $settings;
+		$this->siteinfo = $siteinfo;
+		$this->bvinfo = new MGInfo($this->settings);
+		$this->account = MGAccount::find($this->settings);
 	}
 
 	public function mainUrl($_params = '') {
 		if (function_exists('network_admin_url')) {
-			return network_admin_url('admin.php?page='.$this->bvmain->plugname.$_params);
+			return network_admin_url('admin.php?page='.$this->bvinfo->plugname.$_params);
 		} else {
-			return admin_url('admin.php?page='.$this->bvmain->plugname.$_params);
+			return admin_url('admin.php?page='.$this->bvinfo->plugname.$_params);
 		}
 	}
 
@@ -25,32 +32,33 @@ class MGAdmin {
 				array_key_exists('blogvaultkey', $_REQUEST) &&
 				(strlen($_REQUEST['blogvaultkey']) == 64) &&
 				(array_key_exists('page', $_REQUEST) &&
-				$_REQUEST['page'] == $this->bvmain->plugname)) {
+				$_REQUEST['page'] == $this->bvinfo->plugname)) {
 			$keys = str_split($_REQUEST['blogvaultkey'], 32);
-			$this->bvmain->auth->updateKeys($keys[0], $keys[1]);
+			$this->account->updateKeys($keys[0], $keys[1]);
 			if (array_key_exists('redirect', $_REQUEST)) {
 				$location = $_REQUEST['redirect'];
-				wp_redirect($this->bvmain->appUrl().'/migration/'.$location);
+				wp_redirect($this->bvinfo->appUrl().'/migration/'.$location);
 				exit();
 			}
 		}
-		if ($this->bvmain->isActivateRedirectSet()) {
+		if ($this->bvinfo->isActivateRedirectSet()) {
+			$this->settings->updateOption($this->bvinfo->plug_redirect, 'no');
 			wp_redirect($this->mainUrl());
 		}
 	}
 
 	public function menu() {
-		$brand = $this->bvmain->getBrandInfo();
+		$brand = $this->bvinfo->getBrandInfo();
 		if (!$brand || (!array_key_exists('hide', $brand) && !array_key_exists('hide_from_menu', $brand))) {
-			$bname = $this->bvmain->getBrandName();
-			add_menu_page($bname, $bname, 'manage_options', $this->bvmain->plugname,
+			$bname = $this->bvinfo->getBrandName();
+			add_menu_page($bname, $bname, 'manage_options', $this->bvinfo->plugname,
 					array($this, 'adminPage'), plugins_url('img/icon.png',  __FILE__ ));
 		}
 	}
 
 	public function hidePluginDetails($plugin_metas, $slug) {
-		$brand = $this->bvmain->getBrandInfo();
-		$bvslug = $this->bvmain->slug;
+		$brand = $this->bvinfo->getBrandInfo();
+		$bvslug = $this->bvinfo->slug;
 
 		if ($slug === $bvslug && $brand && array_key_exists('hide_plugin_details', $brand)){
 			foreach ($plugin_metas as $pluginKey => $pluginValue) {
@@ -98,31 +106,31 @@ class MGAdmin {
 	}
 
 	public function getPluginLogo() {
-		$brand = $this->bvmain->getBrandInfo();
+		$brand = $this->bvinfo->getBrandInfo();
 		if ($brand && array_key_exists('logo', $brand)) {
 			return $brand['logo'];
 		}
-		return $this->bvmain->logo;
+		return $this->bvinfo->logo;
 	}
 
 	public function getWebPage() {
-		$brand = $this->bvmain->getBrandInfo();
+		$brand = $this->bvinfo->getBrandInfo();
 		if ($brand && array_key_exists('webpage', $brand)) {
 			return $brand['webpage'];
 		}
-		return $this->bvmain->webpage;
+		return $this->bvinfo->webpage;
 	}
 
 	public function siteInfoTags() {
 		$bvnonce = wp_create_nonce("bvnonce");
-		$secret = $this->bvmain->auth->defaultSecret();
-		$tags = "<input type='hidden' name='url' value='".$this->bvmain->info->wpurl()."'/>\n".
-				"<input type='hidden' name='homeurl' value='".$this->bvmain->info->homeurl()."'/>\n".
-				"<input type='hidden' name='siteurl' value='".$this->bvmain->info->siteurl()."'/>\n".
-				"<input type='hidden' name='dbsig' value='".$this->bvmain->lib->dbsig(false)."'/>\n".
-				"<input type='hidden' name='plug' value='".$this->bvmain->plugname."'/>\n".
+		$secret = $this->account->secret;
+		$tags = "<input type='hidden' name='url' value='".$this->siteinfo->wpurl()."'/>\n".
+				"<input type='hidden' name='homeurl' value='".$this->siteinfo->homeurl()."'/>\n".
+				"<input type='hidden' name='siteurl' value='".$this->siteinfo->siteurl()."'/>\n".
+				"<input type='hidden' name='dbsig' value='".$this->siteinfo->dbsig(false)."'/>\n".
+				"<input type='hidden' name='plug' value='".$this->bvinfo->plugname."'/>\n".
 				"<input type='hidden' name='adminurl' value='".$this->mainUrl()."'/>\n".
-				"<input type='hidden' name='bvversion' value='".$this->bvmain->version."'/>\n".
+				"<input type='hidden' name='bvversion' value='".$this->bvinfo->version."'/>\n".
 	 			"<input type='hidden' name='serverip' value='".$_SERVER["SERVER_ADDR"]."'/>\n".
 				"<input type='hidden' name='abspath' value='".ABSPATH."'/>\n".
 				"<input type='hidden' name='secret' value='".$secret."'/>\n".
@@ -132,7 +140,7 @@ class MGAdmin {
 
 	public function activateWarning() {
 		global $hook_suffix;
-		if (!$this->bvmain->isConfigured() && $hook_suffix == 'index.php' ) {
+		if (!MGAccount::isConfigured($this->settings) && $hook_suffix == 'index.php' ) {
 ?>
 			<div id="message" class="updated" style="padding: 8px; font-size: 16px; background-color: #dff0d8">
 						<a class="button-primary" href="<?php echo $this->mainUrl(); ?>">Activate Migrate Guru</a>
@@ -147,8 +155,8 @@ class MGAdmin {
 	}
 
 	public function initBranding($plugins) {
-		$slug = $this->bvmain->slug;
-		$brand = $this->bvmain->getBrandInfo();
+		$slug = $this->bvinfo->slug;
+		$brand = $this->bvinfo->getBrandInfo();
 		if ($brand) {
 			if (array_key_exists('hide', $brand)) {
 				unset($plugins[$slug]);
