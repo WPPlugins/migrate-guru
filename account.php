@@ -129,15 +129,15 @@ if (!class_exists('MGAccount')) :
 			);
 		}
 
-		public function authenticate() {
-			$method = $_REQUEST['bvMethod'];
-			$time = intval($_REQUEST['bvTime']);
-			$version = $_REQUEST['bvVersion'];
-			$sig = $_REQUEST['sig'];
+		public function authenticate($request) {
+			$method = $request->method;
+			$time = $request->time;
+			$version = $request->version;
+			$sig = $request->sig;
 			if ($time < intval($this->settings->getOption('bvLastRecvTime')) - 300) {
 				return false;
 			}
-			if (array_key_exists('sha1', $_REQUEST)) {
+			if ($request->is_sha1) {
 				$sig_match = sha1($method.$this->secret.$time.$version);
 			} else {
 				$sig_match = md5($method.$this->secret.$time.$version);

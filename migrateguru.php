@@ -5,7 +5,7 @@ Plugin URI: https://www.migrateguru.com
 Description: Migrating your site(s) to any WordPress Hosting platform has never been so easy.
 Author: Migrate Guru
 Author URI: http://www.migrateguru.com
-Version: 2.1
+Version: 3.1
 Network: True
  */
 
@@ -75,19 +75,27 @@ if ((array_key_exists('bvreqmerge', $_POST)) || (array_key_exists('bvreqmerge', 
 
 if ((array_key_exists('bvplugname', $_REQUEST)) && ($_REQUEST['bvplugname'] == "migrateguru")) {
 	require_once dirname( __FILE__ ) . '/callback/base.php';
-	require_once dirname( __FILE__ ) . '/callback/request.php';
 	require_once dirname( __FILE__ ) . '/callback/response.php';
+	require_once dirname( __FILE__ ) . '/callback/request.php';
 	
-	$request = new BVCallbackRequest($_REQUEST);
 	$account = MGAccount::find($bvsettings, $_REQUEST['pubkey']);
+	$request = new BVCallbackRequest($account, $_REQUEST);
+	$response = new BVCallbackResponse($request->bvb64cksize);
 
-	
-	##RECOVERYMODULE##
-
-	if ($account && (1 === $account->authenticate())) {
+	if ($account && (1 === $account->authenticate($request))) {
 		require_once dirname( __FILE__ ) . '/callback/handler.php';
-		$request->params = $request->processParams();
-		$callback_handler = new BVCallbackHandler($bvdb, $bvsettings, $bvsiteinfo, $request, $account);
+		$params = $request->processParams($_REQUEST);
+		if ($params === false) {
+			$resp = array(
+				"account_info" => $account->respInfo(),
+				"request_info" => $request->respInfo(),
+				"bvinfo" => $bvinfo->respInfo(),
+				"statusmsg" => "BVPRMS_CORRUPTED"
+			);
+			$response->terminate($resp);
+		}
+		$request->params = $params;
+		$callback_handler = new BVCallbackHandler($bvdb, $bvsettings, $bvsiteinfo, $request, $account, $response);
 		if ($request->is_afterload) {
 			add_action('wp_loaded', array($callback_handler, 'execute'));
 		} else if ($request->is_admin_ajax) {
@@ -103,8 +111,7 @@ if ((array_key_exists('bvplugname', $_REQUEST)) && ($_REQUEST['bvplugname'] == "
 			"bvinfo" => $bvinfo->respInfo(),
 		  "statusmsg" => "FAILED_AUTH"
 		);
-		$response = new BVCallbackResponse();
-		$response->terminate($resp, $request->params);
+		$response->terminate($resp);
 	}
 } else {
 	##PROTECTMODULE##
