@@ -5,14 +5,12 @@ if (!class_exists('MGWPAdmin')) :
 class MGWPAdmin {
 	public $settings;
 	public $siteinfo;
-	public $account;
 	public $bvinfo;
 
 	function __construct($settings, $siteinfo) {
 		$this->settings = $settings;
 		$this->siteinfo = $siteinfo;
 		$this->bvinfo = new MGInfo($this->settings);
-		$this->account = MGAccount::find($this->settings);
 	}
 
 	public function mainUrl($_params = '') {
@@ -34,7 +32,7 @@ class MGWPAdmin {
 				(array_key_exists('page', $_REQUEST) &&
 				$_REQUEST['page'] == $this->bvinfo->plugname)) {
 			$keys = str_split($_REQUEST['blogvaultkey'], 32);
-			$this->account->updateKeys($keys[0], $keys[1]);
+			MGAccount::addAccount($this->settings, $keys[0], $keys[1]);
 			if (array_key_exists('redirect', $_REQUEST)) {
 				$location = $_REQUEST['redirect'];
 				wp_redirect($this->bvinfo->appUrl().'/migration/'.$location);
@@ -122,8 +120,10 @@ class MGWPAdmin {
 	}
 
 	public function siteInfoTags() {
+		require_once dirname( __FILE__ ) . '/recover.php';
 		$bvnonce = wp_create_nonce("bvnonce");
-		$secret = $this->account->secret;
+		$secret = MGRecover::defaultSecret($this->settings);
+		$public = MGAccount::getApiPublicKey($this->settings);
 		$tags = "<input type='hidden' name='url' value='".$this->siteinfo->wpurl()."'/>\n".
 				"<input type='hidden' name='homeurl' value='".$this->siteinfo->homeurl()."'/>\n".
 				"<input type='hidden' name='siteurl' value='".$this->siteinfo->siteurl()."'/>\n".
@@ -134,6 +134,7 @@ class MGWPAdmin {
 	 			"<input type='hidden' name='serverip' value='".$_SERVER["SERVER_ADDR"]."'/>\n".
 				"<input type='hidden' name='abspath' value='".ABSPATH."'/>\n".
 				"<input type='hidden' name='secret' value='".$secret."'/>\n".
+				"<input type='hidden' name='public' value='".$public."'/>\n".
 				"<input type='hidden' name='bvnonce' value='".$bvnonce."'/>\n";
 		return $tags;
 	}

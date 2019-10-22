@@ -35,7 +35,8 @@ if (!class_exists('BVCallbackHandler')) :
 				"request_info" => $this->request->respInfo(),
 				"site_info" => $this->siteinfo->respInfo(),
 				"account_info" => $this->account->respInfo(),
-				"bvinfo" => $bvinfo->respInfo()
+				"bvinfo" => $bvinfo->respInfo(),
+				"api_pubkey" => substr(MGAccount::getApiPublicKey($this->settings), 0, 8)
 			);
 			$this->response->terminate($resp);
 		}
