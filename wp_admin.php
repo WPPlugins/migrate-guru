@@ -157,6 +157,11 @@ class MGWPAdmin {
 
 	public function initBranding($plugins) {
 		$slug = $this->bvinfo->slug;
+
+		if (!is_array($plugins) || !isset($slug, $plugins)) {
+			return $plugins;
+		}
+
 		$brand = $this->bvinfo->getBrandInfo();
 		if ($brand) {
 			if (array_key_exists('hide', $brand)) {

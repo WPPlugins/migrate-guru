@@ -174,8 +174,8 @@ if (!class_exists('MGAccount')) :
 			return false;
 		}
 
-		public function doesAccountExists($pubkey) {
-			$accounts = self::allAccounts($this->settings);
+		public static function exists($settings, $pubkey) {
+			$accounts = self::allAccounts($settings);
 			return array_key_exists($pubkey, $accounts);
 		}
 	}
