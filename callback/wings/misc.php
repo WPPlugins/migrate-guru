@@ -8,12 +8,14 @@ class BVMiscCallback extends BVCallbackBase {
 	public $bvinfo;
 	public $siteinfo;
 	public $account;
+	public $bvapi;
 
 	public function __construct($callback_handler) {
 		$this->settings = $callback_handler->settings;
 		$this->siteinfo = $callback_handler->siteinfo;
 		$this->account = $callback_handler->account;
 		$this->bvinfo = new MGInfo($callback_handler->settings);
+		$this->bvapi = new MGWPAPI($callback_handler->settings);
 	}
 
 	public function refreshPluginUpdates() {
@@ -52,6 +54,12 @@ class BVMiscCallback extends BVCallbackBase {
 			$resp = array_merge($resp, $this->siteinfo->info());
 			$resp = array_merge($resp, $this->account->info());
 			$resp = array_merge($resp, $this->bvinfo->info());
+			break;
+		case "pngbv":
+			$info = array();
+			$this->siteinfo->basic($info);
+			$this->bvapi->pingbv('/bvapi/pingbv', $info);
+			$resp = array("status" => true);
 			break;
 		case "enablebadge":
 			$option = $bvinfo->badgeinfo;
@@ -94,8 +102,26 @@ class BVMiscCallback extends BVCallbackBase {
 		case "dlttrsnt":
 			$resp = array("dlttrsnt" => $settings->deleteTransient($params['key']));
 			break;
-		case "setmanulsignup":
-			$resp = array("setmanulsignup" => $settings->updateOption("bvmanualsignup", true));
+		case "setbvss":
+			$resp = array("status" => $settings->updateOption('bv_site_settings', $params['bv_site_settings']));
+			break;
+		case "stsrvcs":
+			$resp = array();
+			$deleted_configs = array();
+			$updated_configs = array();
+			if (array_key_exists("configs_to_delete", $params)) {
+				foreach($params["configs_to_delete"] as $config_name) {
+					$deleted_configs[$config_name] = $settings->deleteOption($config_name);
+				}
+			}
+			if (array_key_exists("configs_to_update", $params)) {
+				foreach($params["configs_to_update"] as $config_name => $config_value) {
+					$settings->updateOption($config_name, $config_value);
+					$updated_configs[$config_name] = $settings->getOption($config_name);
+				}
+			}
+			$resp["updated_configs"] = $updated_configs;
+			$resp["deleted_configs"] = $deleted_configs;
 			break;
 		default:
 			$resp = false;

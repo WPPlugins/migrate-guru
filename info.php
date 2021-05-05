@@ -4,26 +4,60 @@ if (!defined('ABSPATH')) exit;
 if (!class_exists('MGInfo')) :
 	class MGInfo {
 		public $settings;
+		public $config;
 		public $plugname = 'migrateguru';
 		public $brandname = 'Migrate Guru';
 		public $badgeinfo = 'bvmgbadge';
 		public $ip_header_option = 'bvmgipheader';
 		public $brand_option = 'bvmgbrand';
-		public $version = '4.35';
+		public $version = '4.58';
 		public $webpage = 'https://www.migrateguru.com';
 		public $appurl = 'https://mg.blogvault.net';
 		public $slug = 'migrate-guru/migrateguru.php';
 		public $plug_redirect = 'bvmgredirect';
 		public $logo = '../img/migrateguru.png';
 		public $brand_icon = '/img/icon.png';
+		public $services_option_name = 'BVSERVICESOPTIONNAME';
+
+		const DB_VERSION = '2';
 
 		public function __construct($settings) {
 			$this->settings = $settings;
+			$this->config = $this->settings->getOption($this->services_option_name);
 		}
 
-		public function isManualSignup() {
-			$scanOption = $this->settings->getOption('bvmanualsignup');
-			return (isset($scanOption) && $scanOption == 1);
+		public function getCurrentDBVersion() {
+			$bvconfig = $this->config;
+			if ($bvconfig && array_key_exists('db_version', $bvconfig)) {
+				return $bvconfig['db_version'];
+			}
+			return false;
+		}
+
+		public function hasValidDBVersion() {
+			return MGInfo::DB_VERSION === $this->getCurrentDBVersion();
+		}
+
+		public static function getRequestID() {
+			if (!defined("BV_REQUEST_ID")) {
+				define("BV_REQUEST_ID", uniqid(mt_rand()));
+			}
+			return BV_REQUEST_ID;
+		}
+
+		public function canSetCWBranding() {
+			if (MGWPSiteInfo::isCWServer()) {
+
+				$bot_protect_accounts = MGAccount::accountsByType($this->settings, 'botprotect');
+				if (sizeof($bot_protect_accounts) >= 1)
+					return true;
+
+				$bot_protect_accounts = MGAccount::accountsByPattern($this->settings, 'email', '/@cw_user\.com$/');
+				if (sizeof($bot_protect_accounts) >= 1)
+					return true;
+			}
+
+			return false;
 		}
 
 		public function getBrandInfo() {
@@ -70,13 +104,20 @@ if (!class_exists('MGInfo')) :
 		}
 
 		public function isProtectModuleEnabled() {
-			return ($this->settings->getOption('bvptplug') === $this->plugname) &&
-				$this->isActivePlugin();
+			return $this->isServiceActive("protect");
 		}
 
 		public function isDynSyncModuleEnabled() {
 			return ($this->settings->getOption('bvdynplug') === $this->plugname) &&
 				$this->isActivePlugin();
+		}
+
+		public function isServiceActive($service) {
+			$bvconfig = $this->config;
+			if ($bvconfig && array_key_exists('services', $bvconfig)) {
+				return in_array($service, $bvconfig['services']) && $this->isActivePlugin();
+			}
+			return false;
 		}
 
 		public function isActivateRedirectSet() {

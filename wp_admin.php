@@ -109,7 +109,7 @@ class MGWPAdmin {
 			echo '<div style="padding-bottom:0.5px; color:red;"><p>Incorrect Email.</p></div>';
 		}
 		else if (($error == "custom") && isset($_REQUEST['bvnonce']) && wp_verify_nonce($_REQUEST['bvnonce'], "bvnonce")) {
-			echo '<div style="padding-bottom:0.5px;color: red;"><p>'.base64_decode($_REQUEST['message']).'</p></div>';
+			echo '<div style="padding-bottom:0.5px;color: red;"><p>'.esc_html(base64_decode($_REQUEST['message'])).'</p></div>';
 		}
 	}
 
