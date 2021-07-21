@@ -10,7 +10,7 @@ if (!class_exists('MGInfo')) :
 		public $badgeinfo = 'bvmgbadge';
 		public $ip_header_option = 'bvmgipheader';
 		public $brand_option = 'bvmgbrand';
-		public $version = '4.58';
+		public $version = '4.62';
 		public $webpage = 'https://www.migrateguru.com';
 		public $appurl = 'https://mg.blogvault.net';
 		public $slug = 'migrate-guru/migrateguru.php';
@@ -19,7 +19,7 @@ if (!class_exists('MGInfo')) :
 		public $brand_icon = '/img/icon.png';
 		public $services_option_name = 'BVSERVICESOPTIONNAME';
 
-		const DB_VERSION = '2';
+		const DB_VERSION = '3';
 
 		public function __construct($settings) {
 			$this->settings = $settings;
