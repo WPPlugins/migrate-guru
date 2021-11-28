@@ -10,7 +10,7 @@ if (!class_exists('MGInfo')) :
 		public $badgeinfo = 'bvmgbadge';
 		public $ip_header_option = 'bvmgipheader';
 		public $brand_option = 'bvmgbrand';
-		public $version = '4.62';
+		public $version = '4.65';
 		public $webpage = 'https://www.migrateguru.com';
 		public $appurl = 'https://mg.blogvault.net';
 		public $slug = 'migrate-guru/migrateguru.php';
@@ -108,8 +108,13 @@ if (!class_exists('MGInfo')) :
 		}
 
 		public function isDynSyncModuleEnabled() {
-			return ($this->settings->getOption('bvdynplug') === $this->plugname) &&
-				$this->isActivePlugin();
+			if ($this->isServiceActive("dynsync")) {
+				$dynconfig = $this->config['dynsync'];
+				if (array_key_exists('dynplug', $dynconfig) && ($dynconfig['dynplug'] === $this->plugname)) {
+					return true;
+				}
+			}
+			return false;
 		}
 
 		public function isServiceActive($service) {

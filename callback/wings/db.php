@@ -11,6 +11,8 @@ class BVDBCallback extends BVCallbackBase {
 
 	public static $bvTables = array("fw_requests", "lp_requests", "ip_store");
 
+	const DB_WING_VERSION = 1.0;
+
 	public function __construct($callback_handler) {
 		$this->db = $callback_handler->db;
 		$this->account = $callback_handler->account;
@@ -202,6 +204,32 @@ class BVDBCallback extends BVCallbackBase {
 				}
 				$result["rows"] = $rows;
 				$resp = $result;
+				break;
+			case "multitablecontent":
+				$tableParams = $params['table_params'];
+				$resp = array();
+				foreach($tableParams as $tableParam) {
+					$result = array();
+					$identifier = $tableParam['identifier'];
+					$table = $tableParam['table'];
+					$tname = $tableParam['tname'];
+					$fields = $tableParam['fields'];
+					$filter = (array_key_exists('filter', $tableParam)) ? $tableParam['filter'] : "";
+					$limit = $tableParam['limit'];
+					$offset = $tableParam['offset'];
+					$pkeys = (array_key_exists('pkeys', $tableParam)) ? $tableParam['pkeys'] : array();
+					$result['timestamp'] = time();
+					$result['table_name'] = $tname;
+					$rows = $db->getTableContent($table, $fields, $filter, $limit, $offset);
+					$srows = sizeof($rows);
+					if (!empty($pkeys) && $srows > 0) {
+						$end_row = end($rows);
+						$result['last_ids'] = $this->getLastID($pkeys, $end_row);
+					}
+					$result["rows"] = $rows;
+					$result["size"] = $srows;
+					$resp[$identifier] = $result;
+				}
 				break;
 			case "tableinfo":
 				$table = urldecode($params['table']);
