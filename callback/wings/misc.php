@@ -68,7 +68,7 @@ class BVMiscCallback extends BVCallbackBase {
 			AND post_status='publish' ORDER BY post_date DESC ) AS posts GROUP BY post_type";
 		$posts = $this->db->getResult($post_query);
 		foreach ( $posts as $key => $post ) {
-			$posts[$key]['url'] = get_permalink($post);
+			$posts[$key]['url'] = get_permalink($post['ID']);
 		}
 		$result['posts'] = $posts;
 		return $result;
