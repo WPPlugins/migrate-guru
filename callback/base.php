@@ -5,10 +5,10 @@ if (!class_exists('BVCallbackBase')) :
 
 class BVCallbackBase {
 
-	const WING_INFOS = array("BRAND_WING_VERSION" => '1.0',
+	public static $wing_infos = array("BRAND_WING_VERSION" => '1.0',
 		"DB_WING_VERSION" => '1.0',
 		"ACCOUNT_WING_VERSION" => '1.0',
-		"MISC_WING_VERSION" => '1.0',
+		"MISC_WING_VERSION" => '1.1',
 		"FS_WING_VERSION" => '1.0',
 		"INFO_WING_VERSION" => '1.0',
 		);
