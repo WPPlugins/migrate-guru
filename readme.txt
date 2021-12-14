@@ -6,7 +6,7 @@ Donate link: https://www.migrateguru.com/
 Requires at least: 4.0
 Tested up to: 5.8
 Requires PHP: 5.4.0
-Stable tag: 4.68
+Stable tag: 4.69
 License: GPLv2 or later
 License URI: [http://www.gnu.org/licenses/gpl-2.0.html](http://www.gnu.org/licenses/gpl-2.0.html)
 
@@ -132,6 +132,9 @@ Yes, we do. You can access it here: https://migrateguru.freshdesk.com/support/ho
 6. Click ‘Migrate’.
 
 == Changelog =
+= 4.69 =
+* Improved network call efficiency for site info callbacks
+
 = 4.68 =
 * Removing use of constants for arrays for PHP 5.4 support.
 

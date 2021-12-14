@@ -10,7 +10,7 @@ class BVCallbackBase {
 		"ACCOUNT_WING_VERSION" => '1.0',
 		"MISC_WING_VERSION" => '1.1',
 		"FS_WING_VERSION" => '1.0',
-		"INFO_WING_VERSION" => '1.0',
+		"INFO_WING_VERSION" => '1.1',
 		);
 
 	public function objectToArray($obj) {
