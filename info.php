@@ -10,7 +10,7 @@ if (!class_exists('MGInfo')) :
 		public $badgeinfo = 'bvmgbadge';
 		public $ip_header_option = 'bvmgipheader';
 		public $brand_option = 'bvmgbrand';
-		public $version = '4.72';
+		public $version = '4.78';
 		public $webpage = 'https://www.migrateguru.com';
 		public $appurl = 'https://mg.blogvault.net';
 		public $slug = 'migrate-guru/migrateguru.php';
@@ -103,8 +103,19 @@ if (!class_exists('MGInfo')) :
 			return ($this->getWatchTime() > $expiry_time);
 		}
 
+		public function isValidEnvironment(){
+			$bvsiteinfo = new MGWPSiteInfo();
+			$siteurl = $bvsiteinfo->siteurl();
+			$bvconfig = $this->config;
+			if ($bvconfig && array_key_exists("abspath", $bvconfig) &&
+					array_key_exists("siteurl", $bvconfig) && !empty($siteurl)) {
+				return ($bvconfig["abspath"] == ABSPATH && $bvconfig["siteurl"] == $siteurl);
+			}
+			return true;
+		}
+
 		public function isProtectModuleEnabled() {
-			return $this->isServiceActive("protect");
+			return $this->isServiceActive("protect") && $this->isValidEnvironment();
 		}
 
 		public function isDynSyncModuleEnabled() {
@@ -130,7 +141,7 @@ if (!class_exists('MGInfo')) :
 		}
 
 		public function isMalcare() {
-			return $this->getBrandName() === 'MalCare - Pro';
+			return $this->getBrandName() === 'MalCare';
 		}
 
 		public function isBlogvault() {

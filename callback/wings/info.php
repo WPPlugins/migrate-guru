@@ -10,7 +10,7 @@ class BVInfoCallback extends BVCallbackBase {
 	public $bvinfo;
 	public $bvapi;
 	
-	const INFO_WING_VERSION = 1.2;
+	const INFO_WING_VERSION = 1.5;
 
 	public function __construct($callback_handler) {
 		$this->db = $callback_handler->db;
@@ -260,6 +260,18 @@ class BVInfoCallback extends BVCallbackBase {
 		return $host_info;
 	}
 
+	public function serverConfig() {
+		return array(
+			'software' => $_SERVER['SERVER_SOFTWARE'],
+			'sapi' => (function_exists('php_sapi_name')) ? php_sapi_name() : false,
+			'has_apache_get_modules' => function_exists('apache_get_modules'),
+			'posix_getuid' => (function_exists('posix_getuid')) ? posix_getuid() : null,
+			'uid' => (function_exists('getmyuid')) ? getmyuid() : null,
+			'user_ini' => ini_get('user_ini.filename'),
+			'php_major_version' => PHP_MAJOR_VERSION
+		);
+	}
+
 	function refreshUpdatesInfo() {
 		global $wp_current_filter;
 		$wp_current_filter[] = 'load-update-core.php';
@@ -322,16 +334,42 @@ class BVInfoCallback extends BVCallbackBase {
 		return array("transient" => $transient);
 	}
 
-	function getPluginsHandler() {
-		return array_merge($this->getPlugins(), $this->getTransient('update_plugins'));
+	function getPluginsHandler($args = array()) {
+		$result = array_merge($this->getPlugins(), $this->getTransient('update_plugins'));
+
+		if (array_key_exists('clear_filters', $args)) {
+			$filters = $args['clear_filters'];
+			foreach ($filters as $filter)
+				remove_all_filters($filter);
+			$transient_without_filters = $this->getTransient('update_plugins');
+			$result['transient_without_filters'] = $transient_without_filters['transient'];
+		}
+
+		return $result;
 	}
 
-	function getThemesHandler() {
-		return array_merge($this->getThemes(), $this->getTransient('update_themes'));
+	function getThemesHandler($args = array()) {
+		$result = array_merge($this->getThemes(), $this->getTransient('update_themes'));
+
+		if (array_key_exists('clear_filters', $args)) {
+			$filters = $args['clear_filters'];
+			foreach ($filters as $filter)
+				remove_all_filters($filter);
+			$transient_without_filters = $this->getTransient('update_themes');
+			$result['transient_without_filters'] = $transient_without_filters['transient'];
+		}
+
+		return $result;
 	}
 
 	function getSiteInfo($args) {
 		$result = array();
+
+		if (array_key_exists('pre_refresh_get_options', $args)) {
+			$result['pre_refresh_get_options'] = $this->settings->getOptions(
+					$args['pre_refresh_get_options']
+			);
+		}
 
 		if (array_key_exists('refresh', $args))
 			$result['refreshed'] = $this->refreshUpdatesInfo();
@@ -340,16 +378,19 @@ class BVInfoCallback extends BVCallbackBase {
 			$result['users'] = $this->getUsersHandler($args['users']);
 
 		if (array_key_exists('plugins', $args))
-			$result['plugins'] = $this->getPluginsHandler();
+			$result['plugins'] = $this->getPluginsHandler($args['plugins']);
 
 		if (array_key_exists('themes', $args))
-			$result['themes'] = $this->getThemesHandler();
+			$result['themes'] = $this->getThemesHandler($args['themes']);
 
 		if (array_key_exists('core', $args))
 			$result['core'] = $this->getTransient('update_core');
 
 		if (array_key_exists('sys', $args))
 			$result['sys'] = $this->getSystemInfo();
+
+		if (array_key_exists('get_options', $args))
+			$result['get_options'] = $this->settings->getOptions($args['get_options']);
 
 		return $result;
 	}
@@ -386,6 +427,21 @@ class BVInfoCallback extends BVCallbackBase {
 			$result['get_tables'] = $this->db->showTables();
 
 		$result['status'] = true;
+
+		return $result;
+	}
+
+	function getPluginServicesInfo($args) {
+		$result = array();
+
+		if (array_key_exists('get_options', $args))
+			$result['get_options'] = $this->settings->getOptions($args['get_options']);
+
+		if (array_key_exists('pingbv', $args))
+			$result['pingbv'] = array('status' => $this->pingBV());
+
+		if (array_key_exists('server_config', $args))
+			$result['server_config'] = $this->serverConfig();
 
 		return $result;
 	}
@@ -458,6 +514,9 @@ class BVInfoCallback extends BVCallbackBase {
 			break;
 		case "gtsteinfo":
 			$resp = $this->getSiteInfo($params);
+			break;
+		case "psinfo":
+			$resp = $this->getPluginServicesInfo($params);
 			break;
 		default:
 			$resp = false;
