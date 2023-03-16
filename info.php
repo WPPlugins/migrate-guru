@@ -10,7 +10,7 @@ if (!class_exists('MGInfo')) :
 		public $badgeinfo = 'bvmgbadge';
 		public $ip_header_option = 'bvmgipheader';
 		public $brand_option = 'bvmgbrand';
-		public $version = '4.78';
+		public $version = '4.85';
 		public $webpage = 'https://www.migrateguru.com';
 		public $appurl = 'https://mg.blogvault.net';
 		public $slug = 'migrate-guru/migrateguru.php';
@@ -66,7 +66,7 @@ if (!class_exists('MGInfo')) :
 
 		public function getBrandName() {
 			$brand = $this->getBrandInfo();
-			if ($brand && array_key_exists('menuname', $brand)) {
+			if (is_array($brand) && array_key_exists('menuname', $brand)) {
 				return $brand['menuname'];
 			}
 		  
@@ -75,7 +75,7 @@ if (!class_exists('MGInfo')) :
 
 		public function getBrandIcon() {
 			$brand = $this->getBrandInfo();
-			if ($brand && array_key_exists('brand_icon', $brand)) {
+			if (is_array($brand) && array_key_exists('brand_icon', $brand)) {
 				return $brand['brand_icon'];
 			}
 			return $this->brand_icon;
@@ -91,7 +91,7 @@ if (!class_exists('MGInfo')) :
 				return BV_APP_URL;
 			} else {
 				$brand = $this->getBrandInfo();
-				if ($brand && array_key_exists('appurl', $brand)) {
+				if (is_array($brand) && array_key_exists('appurl', $brand)) {
 					return $brand['appurl'];
 				}
 				return $this->appurl;
@@ -105,11 +105,16 @@ if (!class_exists('MGInfo')) :
 
 		public function isValidEnvironment(){
 			$bvsiteinfo = new MGWPSiteInfo();
-			$siteurl = $bvsiteinfo->siteurl();
 			$bvconfig = $this->config;
-			if ($bvconfig && array_key_exists("abspath", $bvconfig) &&
-					array_key_exists("siteurl", $bvconfig) && !empty($siteurl)) {
-				return ($bvconfig["abspath"] == ABSPATH && $bvconfig["siteurl"] == $siteurl);
+
+			if (is_multisite()) {
+				return true;
+			} elseif ($bvconfig && array_key_exists("siteurl_scheme", $bvconfig)) {
+				$siteurl = $bvsiteinfo->siteurl('', $bvconfig["siteurl_scheme"]);
+				if (array_key_exists("abspath", $bvconfig) &&
+						array_key_exists("siteurl", $bvconfig) && !empty($siteurl)) {
+					return ($bvconfig["abspath"] == ABSPATH && $bvconfig["siteurl"] == $siteurl);
+				}
 			}
 			return true;
 		}

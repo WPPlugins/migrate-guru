@@ -5,7 +5,7 @@ Plugin URI: https://www.migrateguru.com
 Description: Migrating your site(s) to any WordPress Hosting platform has never been so easy.
 Author: Migrate Guru
 Author URI: http://www.migrateguru.com
-Version: 4.78
+Version: 4.85
 Network: True
  */
 
@@ -73,12 +73,16 @@ if (is_admin()) {
 	add_action('admin_head', array($wpadmin, 'removeAdminNotices'), 3);
 	##ACTIVATEWARNING##
 	add_action('admin_enqueue_scripts', array($wpadmin, 'mgsecAdminMenu'));
-	##SOADMINMENU##
+	##ALPURGECACHEFUNCTION##
+	##ALADMINMENU##
 }
-
 
 if ((array_key_exists('bvreqmerge', $_POST)) || (array_key_exists('bvreqmerge', $_GET))) {
 	$_REQUEST = array_merge($_GET, $_POST);
+}
+
+if ($bvinfo->hasValidDBVersion()) {
+	##ACTLOGMODULE##
 }
 
 if ((array_key_exists('bvplugname', $_REQUEST)) && ($_REQUEST['bvplugname'] == "migrateguru")) {
@@ -138,7 +142,7 @@ if ((array_key_exists('bvplugname', $_REQUEST)) && ($_REQUEST['bvplugname'] == "
 	if ($bvinfo->hasValidDBVersion()) {
 		##PROTECTMODULE##
 		##DYNSYNCMODULE##
-		##ACTLOGMODULE##
 	}
 	##WPAUTOUPDATEBLOCKMODULE##
+	##HIDEPLUGINUPDATEMODULE##
 }

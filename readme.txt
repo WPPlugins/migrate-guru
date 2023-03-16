@@ -6,7 +6,7 @@ Donate link: https://www.migrateguru.com/
 Requires at least: 4.0
 Tested up to: 6.1
 Requires PHP: 5.4.0
-Stable tag: 4.78
+Stable tag: 4.85
 License: GPLv2 or later
 License URI: [http://www.gnu.org/licenses/gpl-2.0.html](http://www.gnu.org/licenses/gpl-2.0.html)
 
@@ -132,6 +132,10 @@ Yes, we do. You can access it here: https://migrateguru.freshdesk.com/support/ho
 6. Click ‘Migrate’.
 
 == Changelog =
+= 4.85 =
+* Plugin Based Migration Support
+* Code Improvements
+
 = 4.78 =
 * Better handling for plugin, theme infos
 
@@ -151,7 +155,7 @@ Yes, we do. You can access it here: https://migrateguru.freshdesk.com/support/ho
 * Robust handling of requests params.
 * Callback wing versioning.
 
- 4.62 =
+= 4.62 =
 * MultiTable Sync in single callback functionality added.
 * Streamlined overall UI
 * Firewall Logging Improvements

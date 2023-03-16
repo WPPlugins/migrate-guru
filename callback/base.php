@@ -11,6 +11,7 @@ class BVCallbackBase {
 		"MISC_WING_VERSION" => '1.2',
 		"FS_WING_VERSION" => '1.2',
 		"INFO_WING_VERSION" => '1.5',
+		"FS_WRITE_WING_VERSION" => '1.0',
 		);
 
 	public function objectToArray($obj) {

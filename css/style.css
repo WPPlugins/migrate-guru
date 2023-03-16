@@ -51,16 +51,21 @@
 	padding-top: 32px;
 }
 
+#migration-key-copy-button {
+	color: #2c3751;
+}
+
 .migrations {
 	display: flex;
 	flex-direction: row;
-	align-items: center;
+	align-items: start;
 }
 
 .mig-left,
 .mig-right {
 	width: 50%;
 	padding: 24px;
+	box-sizing: border-box;
 }
 
 .form-heading {
@@ -125,7 +130,60 @@
 	display: flex;
 	flex-direction: row;
 	align-items: center;
+	transition: 0.2s linear;
 	box-shadow: 0px 0px 20px 0 rgba(76, 189, 191, 0.48);
+}
+
+.primary-button:not(input:disabled) {
+	cursor: pointer;
+}
+
+.primary-button:not(input:disabled):hover {
+	background-color: #1adcdecc;
+}
+
+#show-migration-key-text {
+	margin-top: 10%;
+	text-decoration: underline;
+	color: #12B7B9;
+	font-weight: 600;
+	letter-spacing: 0.5px;
+	font-size: 16px;
+	cursor: pointer;
+	width: fit-content;
+}
+
+.migration-key-generator {
+	display: flex;
+	flex-direction: column;
+	margin-top: 10%;
+	max-width: 100%;
+	display: none;
+}
+
+.action {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.key-title {
+	font-weight: 500;
+	font-size: 16px;
+	color: #2c3751;
+}
+
+.key-wrapper {
+	display: flex;
+	gap: 10px;
+	margin-top: 20px;
+}
+
+
+#key-text {
+	width: 250px;
+	background: #2c3751;
+	color: white;
 }
 
 .normal-text {
@@ -155,15 +213,14 @@
 	justify-content: center;
 }
 
-
-
 a {
 	text-decoration: none;
 	outline: none;
 }
 
 .video-link {
-	margin-top: 5%;
+	margin-top: 3%;
+	width: fit-content;
 }
 
 .video-text {
@@ -271,6 +328,12 @@ a {
 	font-size: 15px;
 }
 
+@media (max-width: 1096px) {
+	.migrations {
+		align-items: flex-end;
+	}
+}
+
 @media (min-width: 769px) {
 	.info-row-second {
 		display: none;
@@ -292,6 +355,7 @@ a {
 
 	.main-content {
 		background: none;
+		padding: 0;
 	}
 
 	.mg-heading {
@@ -316,16 +380,13 @@ a {
 		justify-content: center;
 	}
 
-	.main-content {
-		padding: 5%;
-	}
-
 	.migrations {
 		flex-direction: column;
 	}
 
 	.mig-left {
-		width: 100%
+		width: 100%;
+		padding-left: 0;
 	}
 
 	.mig-right {
@@ -374,6 +435,14 @@ a {
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
+	}
+
+	#show-migration-key-text {
+		text-align: center;
+	}
+
+	.migration-key-generator {
+		align-items: center;
 	}
 
 	.tnc-check {
