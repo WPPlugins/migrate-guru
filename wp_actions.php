@@ -27,7 +27,6 @@ if (!class_exists('MGWPAction')) :
 			} else {
 				MGAccount::setup($this->settings);
 			}
-			##ENABLECACHE##
 		}
 
 		public function deactivate() {

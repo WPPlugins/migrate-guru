@@ -43,7 +43,6 @@
 					</a>
 					<div class="form-fields">
 						<form id="mgform" dummy=">" action="<?php echo esc_url($this->bvinfo->appUrl()); ?>/migration/migrate" onsubmit="document.getElementById('migratesubmit').disabled = true;" method="post" name="signup">
-							<?php $this->showErrors(); ?>
 							<input type="text" id="email" name="email" placeholder="Enter your email here" style="float:left;">
 							<input type="submit" name="submit" disabled id='migratesubmit' value="Migrate Site" class="primary-button" style="padding-left:24px"/>
 							<div class="tnc-check">
