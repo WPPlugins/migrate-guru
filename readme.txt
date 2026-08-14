@@ -4,9 +4,9 @@ Tags: migrate, migration, clone, copy, WordPress migrate
 Plugin URI: https://www.migrateguru.com/
 Donate link: https://www.migrateguru.com/
 Requires at least: 4.0
-Tested up to: 7.0 
+Tested up to: 7.1
 Requires PHP: 7.0
-Stable tag: 6.28
+Stable tag: 6.65
 License: GPLv2 or later
 License URI: [http://www.gnu.org/licenses/gpl-2.0.html](http://www.gnu.org/licenses/gpl-2.0.html)
 
@@ -128,6 +128,13 @@ Yes, we do. You can access it here: https://migrateguru.freshdesk.com/support/ho
 6. Click ‘Migrate’.
 
 == Changelog =
+= 6.65 =
+* Improvement: Enhanced secret generation using the secure random_int function.
+* Improvement: Improved connection key generation mechanism.
+* Improvement: Optimized migration of large database tables.
+* Tweak: Improved file upload.
+* Tweak: Improved validation for streamed callbacks.
+
 = 6.28 =
 * Tweak: Improved migration workflow for smoother operation
 * Tweak: Updated UI for a simpler and more user-friendly experience
